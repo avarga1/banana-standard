@@ -1,0 +1,24 @@
+[package]
+name = "ban_core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "ban_core"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+flutter_rust_bridge = "=2.12.0"
+
+# Crypto
+k256 = { version = "0.13", features = ["ecdsa", "sha256"] }
+sha2 = { version = "0.10", features = ["oid"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+hex = "0.4"
+getrandom = { version = "0.2", features = ["js"] }
+
+# QR payload
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+flate2 = "1"
+base64 = "0.22"
