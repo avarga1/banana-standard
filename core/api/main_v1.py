@@ -10,20 +10,14 @@ No server. No cloud. No tracking.
 Just a bridge between the BAN core and the Flutter app.
 """
 
-import os
-import sys
 from contextlib import asynccontextmanager
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-# Add parent directory to path
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from ban_core.ban import BAN
-from ban_core.miner import MiningResult
+from ban.ban import BAN
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -148,9 +142,10 @@ async def get_balance():
 async def get_history(limit: int = 50):
     """Get transaction history."""
     ban = get_ban()
+    history = ban.get_history(limit)
     return {
-        "history": ban.get_history(limit),
-        "count": len(ban.get_history(limit)),
+        "history": history,
+        "count": len(history),
     }
 
 
@@ -306,7 +301,6 @@ if __name__ == "__main__":
     import uvicorn
     # Port 6969 because why not
     uvicorn.run(app, host="127.0.0.1", port=6969)
-
 
 
 
