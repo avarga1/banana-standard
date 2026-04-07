@@ -101,6 +101,8 @@ pip install -r requirements.txt
 python3 -m api.main
 ```
 
+For the tested local Python wallet/API flow, see [`core/README.md`](core/README.md).
+
 ### Mine some bananas
 
 Open the app → tap **Mine** → select difficulty → tap **START MINING**

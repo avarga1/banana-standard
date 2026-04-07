@@ -21,12 +21,15 @@ First off — thanks for spending time on a banana cryptocurrency. You are the k
 
 ```bash
 cd core
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Run the node
-python -m api.main
+# Run the stable local API
+python3 -m api.main_v1
+
+# Run the experimental network node
+python3 -m api.main
 
 # Run tests
 pytest tests/
@@ -37,7 +40,7 @@ pytest tests/
 ```bash
 cd app
 flutter pub get
-flutter run        # Requires a running core node
+flutter run        # Runs fully on-device
 flutter test       # Unit tests
 ```
 
