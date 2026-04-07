@@ -151,7 +151,27 @@ class BanService extends ChangeNotifier {
   Future<Map<String, dynamic>?> previewReceive(String qrData) async {
     try {
       final p = await decodeQr(qrString: qrData);
-      return {'valid': true, 'amount': p.amount, 'from_address': p.fromAddress, 'memo': p.memo};
+      if (p.fromAddress == _wallet.address) {
+        return {
+          'valid': false,
+          'error': 'You cannot receive your own transfer on the same wallet.',
+        };
+      }
+
+      if (await WalletStorage.hasTransaction(p.id)) {
+        return {
+          'valid': false,
+          'error': 'This transfer was already claimed on this device.',
+        };
+      }
+
+      return {
+        'valid': true,
+        'id': p.id,
+        'amount': p.amount,
+        'from_address': p.fromAddress,
+        'memo': p.memo,
+      };
     } catch (e) {
       return {'valid': false, 'error': e.toString()};
     }
@@ -163,6 +183,20 @@ class BanService extends ChangeNotifier {
       p = await decodeQr(qrString: qrData);
     } catch (e) {
       return {'success': false, 'error': e.toString()};
+    }
+
+    if (p.fromAddress == _wallet.address) {
+      return {
+        'success': false,
+        'error': 'You cannot receive your own transfer on the same wallet.',
+      };
+    }
+
+    if (await WalletStorage.hasTransaction(p.id)) {
+      return {
+        'success': false,
+        'error': 'This transfer was already claimed on this device.',
+      };
     }
 
     final newBalance = _wallet.balance + p.amount;

@@ -61,8 +61,8 @@ class _MiningScreenState extends State<MiningScreen>
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: ban.isMining
-                              ? const Color(0xFFFFE135).withOpacity(0.2)
-                              : Colors.white.withOpacity(0.05),
+                              ? const Color(0xFFFFE135).withValues(alpha: 0.2)
+                              : Colors.white.withValues(alpha: 0.05),
                           border: Border.all(
                             color: ban.isMining
                                 ? const Color(0xFFFFE135)
@@ -73,7 +73,7 @@ class _MiningScreenState extends State<MiningScreen>
                               ? [
                                   BoxShadow(
                                     color: const Color(0xFFFFE135)
-                                        .withOpacity(0.3 * _pulseController.value),
+                                        .withValues(alpha: 0.3 * _pulseController.value),
                                     blurRadius: 40,
                                     spreadRadius: 10,
                                   ),
@@ -273,11 +273,11 @@ class _DifficultyButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected
-              ? const Color(0xFFFFE135).withOpacity(0.2)
-              : Colors.white.withOpacity(0.05),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected
+                ? const Color(0xFFFFE135).withValues(alpha: 0.2)
+                : Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: selected
@@ -296,7 +296,6 @@ class _DifficultyButton extends StatelessWidget {
     );
   }
 }
-
 
 
 

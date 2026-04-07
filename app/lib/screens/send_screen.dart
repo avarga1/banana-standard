@@ -91,7 +91,7 @@ class _SendScreenState extends State<SendScreen> {
                     ),
                     decoration: InputDecoration(
                       hintText: '0.00',
-                      hintStyle: TextStyle(color: Colors.white.withOpacity(0.2)),
+                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.2)),
                       suffixText: 'BAN',
                       suffixStyle: const TextStyle(
                         color: Color(0xFFFFE135),
@@ -168,7 +168,7 @@ class _SendScreenState extends State<SendScreen> {
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
                       hintText: 'What\'s this for?',
-                      hintStyle: TextStyle(color: Colors.white.withOpacity(0.2)),
+                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.2)),
                       filled: true,
                       fillColor: const Color(0xFF2A2A2A),
                       border: OutlineInputBorder(
@@ -390,7 +390,6 @@ class _QuickAmountButton extends StatelessWidget {
     );
   }
 }
-
 
 
 
