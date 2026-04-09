@@ -274,3 +274,77 @@ pub fn new_tx_id() -> String {
     getrandom::getrandom(&mut bytes).expect("rng failed");
     hex::encode(bytes)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn address_matches_public_key_derivation() {
+        let wallet = generate_wallet();
+        let derived = address_from_public_key(wallet.public_key_hex.clone())
+            .expect("address derivation should succeed");
+        assert_eq!(wallet.address, derived);
+    }
+
+    #[test]
+    fn qr_round_trip_verifies_signature() {
+        let wallet = generate_wallet();
+        let qr = create_qr(
+            "tx-123".to_string(),
+            wallet.address.clone(),
+            2.5,
+            "Payment for snacks".to_string(),
+            wallet.private_key_hex,
+            wallet.public_key_hex.clone(),
+        )
+        .expect("QR creation should succeed");
+
+        let payload = decode_qr(qr).expect("QR should decode");
+        assert_eq!(payload.id, "tx-123");
+        assert_eq!(payload.from_address, wallet.address);
+        assert_eq!(payload.amount, 2.5);
+        assert_eq!(payload.memo, "Payment for snacks");
+        assert_eq!(payload.public_key, wallet.public_key_hex);
+    }
+
+    #[test]
+    fn tampered_qr_is_rejected() {
+        let wallet = generate_wallet();
+        let qr = create_qr(
+            "tx-999".to_string(),
+            wallet.address,
+            1.0,
+            "Original memo".to_string(),
+            wallet.private_key_hex,
+            wallet.public_key_hex,
+        )
+        .expect("QR creation should succeed");
+
+        let encoded = qr.strip_prefix("BAN:").expect("BAN prefix");
+        let compressed = URL_SAFE_NO_PAD
+            .decode(encoded)
+            .expect("base64 decode should succeed");
+
+        let mut decoder = ZlibDecoder::new(&compressed[..]);
+        let mut json = Vec::new();
+        decoder
+            .read_to_end(&mut json)
+            .expect("zlib decode should succeed");
+
+        let mut transfer: serde_json::Value =
+            serde_json::from_slice(&json).expect("json should decode");
+        transfer["amount"] = serde_json::json!(999.0);
+
+        let tampered_json = serde_json::to_vec(&transfer).expect("json should encode");
+        let mut encoder = ZlibEncoder::new(Vec::new(), Compression::best());
+        encoder
+            .write_all(&tampered_json)
+            .expect("zlib encode should succeed");
+        let tampered = encoder.finish().expect("compression should finish");
+        let tampered_qr = format!("BAN:{}", URL_SAFE_NO_PAD.encode(tampered));
+
+        let error = decode_qr(tampered_qr).err().expect("tampered QR must fail");
+        assert!(error.contains("invalid signature"));
+    }
+}

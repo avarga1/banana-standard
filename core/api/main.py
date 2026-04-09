@@ -164,32 +164,36 @@ def mining_status():
 def send(req: SendRequest):
     if req.amount <= 0:
         raise HTTPException(400, "Amount must be positive")
-    if node.balance < req.amount:
-        raise HTTPException(400, f"Insufficient balance: {node.balance:.4f} BAN")
-
-    tx = node.create_transfer(amount=req.amount, memo=req.memo)
-    if not tx:
-        raise HTTPException(400, "Transfer creation failed")
+    if node.wallet.get_balance() < req.amount:
+        raise HTTPException(400, f"Insufficient balance: {node.wallet.get_balance():.4f} BAN")
 
     from ban.qr import create_qr_string
-    qr_data = create_qr_string(
-        tx_id=tx.id,
-        from_address=tx.from_address,
-        amount=tx.amount,
-        timestamp=tx.timestamp,
-        memo=tx.memo,
-        signature=tx.signature,
-        public_key=tx.public_key,
-    )
-    return {"success": True, "qr_data": qr_data, "new_balance": node.balance, "tx_id": tx.id}
+
+    try:
+        transfer_data = node.wallet.create_transfer(req.amount, req.memo)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+    qr_data = create_qr_string(transfer_data)
+    return {
+        "success": True,
+        "qr_data": qr_data,
+        "new_balance": node.wallet.get_balance(),
+        "tx_id": transfer_data["id"],
+    }
 
 
 @app.post("/preview")
 def preview(req: ReceiveRequest):
     from ban.qr import parse_qr_string
     try:
-        data = parse_qr_string(req.qr_data)
-        return {"valid": True, "amount": data["amount"], "from_address": data["from"], "memo": data.get("memo", "")}
+        data = parse_qr_string(req.qr_data).transfer_data
+        return {
+            "valid": True,
+            "amount": data["amount"],
+            "from_address": data["from"],
+            "memo": data.get("memo", ""),
+        }
     except Exception as e:
         return {"valid": False, "error": str(e)}
 
@@ -197,35 +201,23 @@ def preview(req: ReceiveRequest):
 @app.post("/receive")
 async def receive(req: ReceiveRequest):
     from ban.qr import parse_qr_string
-    from ban.chain import Transaction
 
     try:
-        data = parse_qr_string(req.qr_data)
+        data = parse_qr_string(req.qr_data).transfer_data
     except Exception as e:
         raise HTTPException(400, f"Invalid QR: {e}")
 
-    tx = Transaction(
-        id=data["id"],
-        from_address=data["from"],
-        to_address=node.address,
-        amount=data["amount"],
-        timestamp=data["timestamp"],
-        memo=data.get("memo", ""),
-        signature=data["signature"],
-        public_key=data["public_key"],
-    )
+    try:
+        record = node.wallet.receive_transfer(data)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
 
-    ok, reason = node.chain.add_transaction(tx)
-    if not ok and reason not in ("already seen", "already in mempool"):
-        raise HTTPException(400, reason)
-
-    node.wallet.receive_transfer(
-        tx_id=tx.id, amount=tx.amount,
-        from_address=tx.from_address, signature=tx.signature, memo=tx.memo,
-    )
-    asyncio.create_task(node.gossip.broadcast_transaction(tx))
-
-    return {"success": True, "amount": tx.amount, "new_balance": node.balance, "tx_id": tx.id}
+    return {
+        "success": True,
+        "amount": record.amount,
+        "new_balance": node.wallet.get_balance(),
+        "tx_id": record.id,
+    }
 
 
 # ─────────────────────────────────────────────────────────────────────────────

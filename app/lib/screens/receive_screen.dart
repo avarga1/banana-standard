@@ -97,7 +97,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                         margin: const EdgeInsets.symmetric(horizontal: 40),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.8),
+                          color: Colors.red.withValues(alpha: 0.8),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -145,7 +145,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
             height: 200,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFFFFE135).withOpacity(0.1),
+              color: const Color(0xFFFFE135).withValues(alpha: 0.1),
               border: Border.all(
                 color: const Color(0xFFFFE135),
                 width: 3,
@@ -192,7 +192,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
           const SizedBox(height: 8),
           
           Text(
-            'From: ${_preview!['from']}',
+            'From: ${_preview!['from_address']}',
             style: const TextStyle(
               color: Colors.white54,
               fontFamily: 'monospace',
@@ -303,7 +303,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
             height: 150,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.green.withOpacity(0.2),
+              color: Colors.green.withValues(alpha: 0.2),
             ),
             child: const Icon(
               Icons.check,
@@ -333,7 +333,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                 style: TextStyle(fontSize: 24),
               ),
               Text(
-                '${_receivedAmount.toStringAsFixed(2)}',
+                _receivedAmount.toStringAsFixed(2),
                 style: const TextStyle(
                   color: Colors.green,
                   fontSize: 36,
@@ -407,7 +407,9 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
           };
         });
       } else {
-        setState(() => _error = 'Invalid or expired transfer');
+        setState(() {
+          _error = preview?['error']?.toString() ?? 'Invalid or expired transfer';
+        });
       }
     } catch (e) {
       setState(() => _error = e.toString());
@@ -431,7 +433,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
         });
       } else {
         setState(() {
-          _error = 'Failed to receive transfer';
+          _error = result?['error']?.toString() ?? 'Failed to receive transfer';
           _preview = null;
         });
       }
@@ -445,8 +447,6 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     }
   }
 }
-
-
 
 
 

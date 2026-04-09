@@ -39,12 +39,20 @@
 
 ---
 
+## Status
+
+BAN is currently a serious alpha with one clearly supported path:
+
+- **`app/` is the working product path** — Flutter UI + on-device Rust crypto/mining/QR
+- **`core/` is experimental** — Python node and server-side networking work in progress
+- **QR transfers are local bearer-style transfers** — great for demos and in-person exchange, not yet a globally synced ledger
+
 ## How It Works
 
-- **Mine** — Your phone does proof-of-work and earns BAN
-- **Send** — Generate a QR code encoding a signed transfer
-- **Receive** — Scan the QR code, signature verified, BAN credited
-- **No server required** — Exchange happens phone-to-phone, in person, like cash
+- **Mine** — Your phone does proof-of-work and earns BAN locally
+- **Send** — Generate a signed QR code on-device
+- **Receive** — Scan the QR code, signature verified, BAN credited locally
+- **No server required for the app** — exchange happens phone-to-phone, in person, like cash
 
 Read the full technical spec: [WHITEPAPER.md](WHITEPAPER.md)
 
@@ -67,23 +75,33 @@ banana-standard/
 
 ## Getting Started
 
-### Run the Python node
+### Run the app
 
-```bash
-cd core
-pip install -r requirements.txt
-python -m api.main
-# Node running at http://127.0.0.1:6969
-```
-
-### Run the Flutter app
+The app does not require the Python node for the current alpha flow.
 
 ```bash
 cd app
 flutter pub get
 flutter run
-# Connects to local node automatically
+# Runs fully on-device
 ```
+
+### Run the Rust core tests
+
+```bash
+cd app/rust
+cargo test
+```
+
+### Explore the experimental node
+
+```bash
+cd core
+pip install -r requirements.txt
+python3 -m api.main
+```
+
+For the tested local Python wallet/API flow, see [`core/README.md`](core/README.md).
 
 ### Mine some bananas
 
@@ -109,7 +127,7 @@ The founder allocation is documented in [`core/ban/genesis.py`](core/ban/genesis
 
 | Version | Status      | Theme                          |
 |---------|-------------|--------------------------------|
-| v0.1    | ✅ Current  | Local wallets, QR transfers    |
+| v0.1    | ✅ Current  | On-device wallet, mining, QR transfers |
 | v0.2    | 🚧 Building | Gossip network, shared ledger  |
 | v0.3    | 📋 Planned  | Kademlia DHT, no bootstrap dep |
 | v0.4    | 📋 Planned  | Ring sigs, stealth addresses   |

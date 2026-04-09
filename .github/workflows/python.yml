@@ -17,5 +17,4 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: pip install -r core/requirements.txt
-      - run: pip install pytest pytest-asyncio
       - run: pytest core/tests/ -v

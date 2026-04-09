@@ -62,6 +62,15 @@ class WalletStorage {
     }
   }
 
+  static Future<bool> hasTransaction(String id) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_keyHistory);
+    if (raw == null) return false;
+
+    final list = json.decode(raw) as List<dynamic>;
+    return list.any((e) => (e as Map<String, dynamic>)['id'] == id);
+  }
+
   static Future<void> addTransaction(BanTransaction tx) async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_keyHistory);
@@ -70,7 +79,13 @@ class WalletStorage {
         : <dynamic>[];
 
     // Deduplicate by id
-    list.removeWhere((e) => (e as Map)['id'] == tx.id);
+    final existingIndex = list.indexWhere(
+      (e) => (e as Map<String, dynamic>)['id'] == tx.id,
+    );
+    final isNewTransaction = existingIndex == -1;
+    if (!isNewTransaction) {
+      list.removeAt(existingIndex);
+    }
     list.insert(0, _txToMap(tx));
 
     // Cap at 200 entries
@@ -79,7 +94,7 @@ class WalletStorage {
     await prefs.setString(_keyHistory, json.encode(list));
 
     final count = prefs.getInt(_keyTransferCount) ?? 0;
-    if (tx.type != TransactionType.mine) {
+    if (tx.type != TransactionType.mine && isNewTransaction) {
       await prefs.setInt(_keyTransferCount, count + 1);
     }
   }

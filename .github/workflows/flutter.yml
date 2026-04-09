@@ -12,10 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.x'
           channel: stable
+      - working-directory: app/rust
+        run: cargo test
       - working-directory: app
         run: flutter pub get
       - working-directory: app
